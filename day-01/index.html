@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <title>Day 1 — Coin Collector</title>
+  <style>
+    /* Make the page dark, and put the game in the middle. */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #102018;
+      color: #f4ffe8;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      text-align: center;
+    }
+    canvas {
+      background: #1f6b3a;
+      border: 6px solid #ffe566;
+      border-radius: 12px;
+    }
+    p { margin: 0.6rem 0 0; }
+  </style>
+</head>
+<body>
+  <div>
+    <h1>Coin Collector</h1>
+    <!-- The canvas is the game screen. We draw everything here. -->
+    <canvas id="game" width="480" height="320"></canvas>
+    <p>Click the game, then move with the arrow keys. Collect the coin!</p>
+    <p><a href="../index.html" style="color:#ffe566">Back to Adam's Arcade</a></p>
+  </div>
+
+  <!--
+    ZzFX is a tiny sound library.
+    We load it from the internet (a CDN). You need to be online the first time.
+    After this line, we can call zzfx(...) to make a beep.
+  -->
+  <script src="https://cdn.jsdelivr.net/npm/zzfx@1.3.2/ZzFXMicro.min.js"></script>
+  <script>
+    // ----- Getting the canvas ready -----
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d"); // ctx is our paintbrush
+
+    // ----- The player: a square -----
+    const player = {
+      x: 40,      // left/right position
+      y: 140,     // up/down position
+      size: 32,   // how big the square is
+      speed: 4    // how many pixels we move each frame
+    };
+
+    // ----- The coin -----
+    const coin = {
+      x: 360,
+      y: 150,
+      size: 22,
+      collected: false
+    };
+
+    let score = 0;
+
+    // ----- Keyboard -----
+    // keys[arrow] is true while that key is held down.
+    const keys = {};
+
+    window.addEventListener("keydown", function (event) {
+      keys[event.key] = true;
+
+      // Browsers often mute sound until you press a key or click.
+      // This wakes the sound engine up.
+      if (typeof zzfxX !== "undefined" && zzfxX.state === "suspended") {
+        zzfxX.resume();
+      }
+    });
+
+    window.addEventListener("keyup", function (event) {
+      keys[event.key] = false;
+    });
+
+    // A short helper: are two boxes touching?
+    function touching(a, b) {
+      return (
+        a.x < b.x + b.size &&
+        a.x + a.size > b.x &&
+        a.y < b.y + b.size &&
+        a.y + a.size > b.y
+      );
+    }
+
+    // Play a happy coin beep, if ZzFX loaded.
+    function coinBeep() {
+      if (typeof zzfx === "function") {
+        // These numbers are the sound recipe: volume, randomness, pitch...
+        zzfx(1, 0.05, 880, 0.02, 0.08, 0.18, 1, 1.4);
+      }
+    }
+
+    // Put the coin in a new random spot.
+    function moveCoin() {
+      coin.x = 20 + Math.random() * (canvas.width - coin.size - 40);
+      coin.y = 20 + Math.random() * (canvas.height - coin.size - 40);
+      coin.collected = false;
+    }
+
+    // ----- Update: change positions -----
+    function update() {
+      if (keys["ArrowLeft"])  player.x -= player.speed;
+      if (keys["ArrowRight"]) player.x += player.speed;
+      if (keys["ArrowUp"])    player.y -= player.speed;
+      if (keys["ArrowDown"])  player.y += player.speed;
+
+      // Keep the square inside the canvas.
+      if (player.x < 0) player.x = 0;
+      if (player.y < 0) player.y = 0;
+      if (player.x > canvas.width - player.size)  player.x = canvas.width - player.size;
+      if (player.y > canvas.height - player.size) player.y = canvas.height - player.size;
+
+      // If we touch the coin, score a point and beep.
+      if (!coin.collected && touching(player, coin)) {
+        coin.collected = true;
+        score += 1;
+        coinBeep();
+        moveCoin();
+      }
+    }
+
+    // ----- Draw: paint the picture -----
+    function draw() {
+      // Grass background
+      ctx.fillStyle = "#1f6b3a";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Coin (a yellow circle)
+      ctx.fillStyle = "#ffd23f";
+      ctx.beginPath();
+      ctx.arc(coin.x + coin.size / 2, coin.y + coin.size / 2, coin.size / 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Player square
+      ctx.fillStyle = "#4cc9f0";
+      ctx.fillRect(player.x, player.y, player.size, player.size);
+
+      // Score text
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "20px Trebuchet MS, sans-serif";
+      ctx.fillText("Score: " + score, 12, 28);
+    }
+
+    // ----- Game loop: update, draw, repeat -----
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop); // ask the browser to run loop again soon
+    }
+
+    loop(); // start the game
+  </script>
+</body>
+</html>
