@@ -4,160 +4,110 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Adam's Arcade</title>
-  <style>
-    :root {
-      --bg: #101820;
-      --card: #1b2838;
-      --ink: #f4f7fb;
-      --muted: #b7c3d4;
-      --gold: #ffe566;
-      --play: #3ddc97;
-      --soon: #7f8ea3;
-      --mc: #6bcB77;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-      background:
-        radial-gradient(circle at top, #243656 0, transparent 42%),
-        var(--bg);
-      color: var(--ink);
-    }
-    header, main, footer {
-      width: min(960px, calc(100% - 2rem));
-      margin: 0 auto;
-    }
-    header { padding: 2.4rem 0 1rem; text-align: center; }
-    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); }
-    .tag { color: var(--gold); margin: 0.4rem 0 0; font-size: 1.15rem; }
-    .lead { color: var(--muted); max-width: 38rem; margin: 0.8rem auto 0; line-height: 1.5; }
-    h2 { margin: 1.8rem 0 0.8rem; font-size: 1.2rem; color: var(--gold); }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 0.9rem;
-    }
-    a.card {
-      display: block;
-      text-decoration: none;
-      color: inherit;
-      background: var(--card);
-      border: 2px solid #2c415c;
-      border-radius: 16px;
-      padding: 1rem 1rem 1.1rem;
-      min-height: 8.2rem;
-    }
-    a.card:hover, a.card:focus {
-      border-color: var(--gold);
-      outline: none;
-    }
-    .day { color: var(--gold); font-weight: bold; letter-spacing: 0.04em; }
-    .title { display: block; margin-top: 0.35rem; font-size: 1.15rem; }
-    .note { display: block; margin-top: 0.45rem; color: var(--muted); font-size: 0.95rem; }
-    .ready { border-color: #2f6f55; }
-    .ready .note { color: var(--play); }
-    .minecraft { border-color: #3d6b45; }
-    .rest {
-      margin: 1rem 0 0;
-      padding: 0.8rem 1rem;
-      border-radius: 12px;
-      background: #182230;
-      color: var(--muted);
-    }
-    footer { padding: 2rem 0 2.4rem; color: var(--muted); text-align: center; }
-  </style>
+  <link rel="stylesheet" href="assets/arcade.css">
 </head>
 <body>
-  <header>
-    <h1>Adam's Arcade</h1>
-    <p class="tag">12 days of making games</p>
-    <p class="lead">Pick a day and play. Day 1 is ready now. Later days will light up as Adam builds them.</p>
+  <header class="hero">
+    <p class="pixel tagline">INSERT COIN</p>
+    <h1>ADAM'S ARCADE</h1>
+    <p class="lead">A 12-day game-making quest. Peek at the Showcase, pick a level, and build something brilliant.</p>
+    <div class="hero-frame">
+      <!-- Still image, animated with CSS: idle bob, star twinkles, glowing title. -->
+      <img id="heroStill" src="assets/team-select.jpg" alt="Pixel-art team: Adam the designer, Sean the co-pilot, and Dad on boss level">
+      <div class="twinkles" aria-hidden="true"></div>
+    </div>
   </header>
 
   <main>
-    <h2>Warm-up and 2D games</h2>
-    <div class="grid">
-      <a class="card ready" href="day-01/index.html">
-        <span class="day">DAY 1</span>
-        <span class="title">Coin Collector</span>
-        <span class="note">Play now — arrow keys</span>
-      </a>
-      <a class="card" href="day-02/index.html">
-        <span class="day">DAY 2</span>
-        <span class="title">Canvas moves</span>
-        <span class="note">Coming soon</span>
-      </a>
-      <a class="card" href="day-03/index.html">
-        <span class="day">DAY 3</span>
-        <span class="title">Little 2D game</span>
-        <span class="note">Coming soon</span>
-      </a>
-      <a class="card" href="day-04/index.html">
-        <span class="day">DAY 4</span>
-        <span class="title">LittleJS and sounds</span>
-        <span class="note">Coming soon</span>
-      </a>
-      <a class="card" href="day-05/index.html">
-        <span class="day">DAY 5</span>
-        <span class="title">Your own 2D game</span>
-        <span class="note">Coming soon</span>
-      </a>
-      <a class="card" href="day-06/index.html">
-        <span class="day">DAY 6</span>
-        <span class="title">Polish and show</span>
-        <span class="note">Coming soon</span>
-      </a>
-    </div>
-    <p class="rest">Rest day after Day 6. Stretch, play outside, dream up ideas.</p>
-
-    <h2>3D</h2>
-    <div class="grid">
-      <a class="card" href="day-07/index.html">
-        <span class="day">DAY 7</span>
-        <span class="title">First Three.js world</span>
-        <span class="note">Coming soon</span>
-      </a>
+    <h2>CHOOSE YOUR PLAYER</h2>
+    <div class="team-grid">
+      <button class="player-card" type="button">
+        <div class="portrait adam" role="img" aria-label="Adam"></div>
+        <h3>ADAM</h3>
+        <p>Designer</p>
+        <div class="stat">Creativity 99<div class="bar"><span style="width:99%"></span></div></div>
+      </button>
+      <button class="player-card" type="button">
+        <div class="portrait sean" role="img" aria-label="Sean"></div>
+        <h3>SEAN</h3>
+        <p>Co-pilot</p>
+        <div class="stat">Biceps 99<div class="bar"><span style="width:99%"></span></div></div>
+      </button>
+      <button class="player-card" type="button">
+        <div class="portrait dad" role="img" aria-label="Dad"></div>
+        <h3>DAD</h3>
+        <p>Boss level</p>
+        <div class="stat">Boss Level ∞<div class="bar"><span style="width:100%"></span></div></div>
+      </button>
     </div>
 
-    <h2>Minecraft project</h2>
-    <div class="grid">
-      <a class="card minecraft" href="minecraft/index.html">
-        <span class="day">DAYS 8–12</span>
-        <span class="title">Voxel world</span>
-        <span class="note">One game that grows each day</span>
-      </a>
-      <a class="card minecraft" href="day-08/index.html">
-        <span class="day">DAY 8</span>
-        <span class="title">Start the world</span>
-        <span class="note">Opens the Minecraft folder</span>
-      </a>
-      <a class="card minecraft" href="day-09/index.html">
-        <span class="day">DAY 9</span>
-        <span class="title">Walk and build</span>
-        <span class="note">Opens the Minecraft folder</span>
-      </a>
-      <a class="card minecraft" href="day-10/index.html">
-        <span class="day">DAY 10</span>
-        <span class="title">Bigger world</span>
-        <span class="note">Opens the Minecraft folder</span>
-      </a>
-      <a class="card minecraft" href="day-11/index.html">
-        <span class="day">DAY 11</span>
-        <span class="title">Save the world</span>
-        <span class="note">Optional extra</span>
-      </a>
-      <a class="card minecraft" href="day-12/index.html">
-        <span class="day">DAY 12</span>
-        <span class="title">Play together</span>
-        <span class="note">Optional multiplayer + show-and-tell</span>
-      </a>
+    <section class="showcase" id="showcase">
+      <h2>SHOWCASE</h2>
+      <p class="lead">Finished demo games, so you can see what you will make. Press Play, then we will build your own versions.</p>
+      <div class="show-grid">
+        <article class="show-card">
+          <span class="badge">DAYS 2-4</span>
+          <h3>STAR BLASTER</h3>
+          <p>A 2D space shooter with lasers, explosions, and a high score.</p>
+          <a class="play" href="showcase/star-blaster.html">PLAY</a>
+        </article>
+        <article class="show-card">
+          <span class="badge">DAYS 5-7</span>
+          <h3>BUOY RACE</h3>
+          <p>A 3D jet ski race around glowing buoys, with water and a timer.</p>
+          <a class="play" href="showcase/jet-ski.html">PLAY</a>
+        </article>
+        <article class="show-card">
+          <span class="badge">DAYS 8-12</span>
+          <h3>VOXEL WORLD</h3>
+          <p>A Minecraft-style world: walk, break blocks, place blocks, day and night.</p>
+          <a class="play" href="showcase/voxel-world.html">PLAY</a>
+        </article>
+        <article class="show-card">
+          <span class="badge">WOW TOY</span>
+          <h3>SPARK POND</h3>
+          <p>A particle playground that swirls, glows, and explodes under your finger.</p>
+          <a class="play" href="showcase/spark-pond.html">PLAY</a>
+        </article>
+        <article class="show-card">
+          <span class="badge">DAY 12</span>
+          <h3>BUDDY DASH</h3>
+          <p>Collect stars with a friend. Open a second tab to play together.</p>
+          <a class="play" href="showcase/buddy-dash.html">PLAY</a>
+        </article>
+      </div>
+    </section>
+
+    <h2>LEVEL MAP</h2>
+    <p class="lead">Day 1 is open. Later levels light up as Adam builds them. Rest days are save points.</p>
+    <div class="level-map">
+      <a class="level ready" href="day-01/index.html"><span class="num">LV 01</span><br>Coin Collector<br>Play now</a>
+      <a class="level" href="day-02/index.html"><span class="num">LV 02</span><br>Canvas moves</a>
+      <a class="level" href="day-03/index.html"><span class="num">LV 03</span><br>Little 2D game</a>
+      <a class="level" href="day-04/index.html"><span class="num">LV 04</span><br>Sounds + juice</a>
+      <a class="level" href="day-05/index.html"><span class="num">LV 05</span><br>Your 2D game</a>
+      <a class="level" href="day-06/index.html"><span class="num">LV 06</span><br>Polish + show</a>
+      <div class="save-point">SAVE POINT<br>REST DAY</div>
+      <a class="level" href="day-07/index.html"><span class="num">LV 07</span><br>First 3D world</a>
     </div>
-    <p class="rest">Rest day after Day 9. Then Days 10–12 finish the Minecraft adventure.</p>
+
+    <div class="boss-world">
+      <h2>BOSS WORLD: MINECRAFT</h2>
+      <div class="level-map">
+        <a class="level boss" href="minecraft/index.html"><span class="num">WORLD</span><br>Voxel hub</a>
+        <a class="level boss" href="day-08/index.html"><span class="num">LV 08</span><br>Start the world</a>
+        <a class="level boss" href="day-09/index.html"><span class="num">LV 09</span><br>Walk and build</a>
+        <div class="save-point">SAVE POINT<br>REST DAY</div>
+        <a class="level boss" href="day-10/index.html"><span class="num">LV 10</span><br>Bigger world</a>
+        <a class="level boss" href="day-11/index.html"><span class="num">LV 11</span><br>Save the world</a>
+        <a class="level boss" href="day-12/index.html"><span class="num">LV 12</span><br>Play together</a>
+      </div>
+    </div>
   </main>
 
-  <footer>
-    Designer: Adam · Co-pilot: Sean · Supervisor: Dad
-  </footer>
+  <footer>Adam · Designer &nbsp; Sean · Co-pilot &nbsp; Dad · Boss Level</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/zzfx@1.3.2/ZzFXMicro.min.js"></script>
+  <script src="assets/arcade.js"></script>
 </body>
 </html>

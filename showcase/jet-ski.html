@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Buoy Race — Adam's Showcase</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #041525; font-family: "Trebuchet MS", sans-serif; }
+    canvas:not(#starfield) { position: relative; z-index: 1; display: block; width: 100%; height: 100%; touch-action: none; }
+    #badge {
+      position: fixed; top: 12px; left: 12px; z-index: 3;
+      background: #ffe566; color: #1a1400; font-weight: bold; font-family: 'Press Start 2P', monospace; font-size: 10px;
+      padding: 8px 12px; border-radius: 999px;
+    }
+    #back { position: fixed; top: 48px; left: 12px; z-index: 3; color: #fff; text-decoration: none; background: #0008; padding: 8px 12px; border-radius: 999px; }
+    #hud {
+      position: fixed; left: 12px; bottom: 12px; z-index: 3; color: white;
+      background: #0007; padding: 10px 14px; border-radius: 12px; font-size: 18px;
+    }
+    #title {
+      position: fixed; inset: 0; z-index: 4; display: grid; place-items: center;
+      background: #041525cc; color: white; text-align: center;
+    }
+    #title h1 { font-size: clamp(2rem, 6vw, 4rem); margin: 0 0 0.4rem; color: #ffe566; }
+    #title button {
+      margin-top: 1rem; font-size: 1.2rem; padding: 0.7rem 1.4rem; border: 0; border-radius: 999px;
+      background: #3ddc97; color: #042016; font-weight: bold;
+    }
+    #touch {
+      position: fixed; right: 16px; bottom: 16px; z-index: 3; display: none; gap: 10px;
+    }
+    #touch button { width: 70px; height: 70px; border: 0; border-radius: 50%; font-size: 26px; background: #ffffff33; color: white; }
+    @media (pointer: coarse) { #touch { display: flex; } }
+  </style>
+</head>
+<body>
+  <div id="badge">You'll build this on Days 5–7</div>
+  <a id="back" href="../index.html">Arcade</a>
+  <div id="hud">Time: 0.0s<br>Next buoy: 1 / 8<br>Score: 0</div>
+  <div id="title">
+    <div>
+      <h1>BUOY RACE</h1>
+      <p>Steer with A/D or arrows. Hold W or Up to zoom.<br>Ride through every glowing buoy!</p>
+      <button id="play">Play</button>
+    </div>
+  </div>
+  <div id="touch">
+    <button id="tLeft">◀</button>
+    <button id="tGo">▲</button>
+    <button id="tRight">▶</button>
+  </div>
+
+  <!-- Three.js r147 still has a normal script build, so this also works if you double-click the file -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/zzfx@1.3.2/ZzFXMicro.min.js"></script>
+  <script>
+    const keys = {};
+    const touch = { left: false, right: false, go: false };
+    let playing = false, finished = false;
+    let time = 0, score = 0, nextBuoy = 0, shake = 0;
+    const hud = document.getElementById("hud");
+    const title = document.getElementById("title");
+
+    function beep(recipe) {
+      if (typeof zzfxX !== "undefined" && zzfxX.state === "suspended") zzfxX.resume();
+      if (typeof zzfx === "function") zzfx(...recipe);
+    }
+
+    // ----- Three.js world -----
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x7ec8ff);
+    scene.fog = new THREE.Fog(0x7ec8ff, 40, 140);
+
+    const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 300);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x226688, 0.95));
+    const sun = new THREE.DirectionalLight(0xfff2cc, 0.8);
+    sun.position.set(20, 30, 10);
+    scene.add(sun);
+
+    // Water is a big plane. We bob its vertices so it feels alive.
+    const waterGeo = new THREE.PlaneGeometry(220, 220, 40, 40);
+    const water = new THREE.Mesh(
+      waterGeo,
+      new THREE.MeshPhongMaterial({ color: 0x1c7ed6, shininess: 80, transparent: true, opacity: 0.92 })
+    );
+    water.rotation.x = -Math.PI / 2;
+    scene.add(water);
+    const waterPos = waterGeo.attributes.position;
+
+    // A simple jet ski made from boxes
+    const ski = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.35, 2.4), new THREE.MeshPhongMaterial({ color: 0xff4d6d }));
+    const nose = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.25, 0.8), new THREE.MeshPhongMaterial({ color: 0xffe566 }));
+    nose.position.set(0, 0.05, 1.3);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 0.7), new THREE.MeshPhongMaterial({ color: 0x222222 }));
+    seat.position.set(0, 0.3, -0.2);
+    ski.add(body, nose, seat);
+    scene.add(ski);
+
+    // Checkpoint buoys in a loop around the lake
+    const buoys = [];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const buoy = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 0.55, 2.2, 10),
+        new THREE.MeshPhongMaterial({ color: 0xff922b })
+      );
+      buoy.position.set(Math.cos(a) * 22, 1.1, Math.sin(a) * 22);
+      scene.add(buoy);
+      buoys.push(buoy);
+    }
+
+    // Splash particles
+    const splashes = [];
+    function splash(x, z) {
+      for (let i = 0; i < 8; i++) {
+        const p = new THREE.Mesh(
+          new THREE.SphereGeometry(0.12, 6, 6),
+          new THREE.MeshBasicMaterial({ color: 0xd0f4ff })
+        );
+        p.position.set(x, 0.3, z);
+        p.userData.v = new THREE.Vector3((Math.random() - 0.5) * 4, 2 + Math.random() * 3, (Math.random() - 0.5) * 4);
+        p.userData.life = 0.5;
+        scene.add(p);
+        splashes.push(p);
+      }
+    }
+
+    // Physics: speed, heading, drag
+    const boat = { x: 0, z: 28, angle: -Math.PI / 2, speed: 0 };
+
+    function resetRace() {
+      boat.x = 0; boat.z = 28; boat.angle = -Math.PI / 2; boat.speed = 0;
+      time = 0; score = 0; nextBuoy = 0; finished = false; shake = 0;
+      buoys.forEach((b, i) => b.material.color.set(i === 0 ? 0xffe566 : 0xff922b));
+    }
+
+    function startRace() {
+      beep([0.6, 0.05, 392, 0.02, 0.12, 0.2, 0, 1, 5]);
+      resetRace();
+      playing = true;
+      title.style.display = "none";
+    }
+    document.getElementById("play").onclick = startRace;
+    window.addEventListener("keydown", (e) => {
+      keys[e.key] = true;
+      if (!playing && (e.key === " " || e.key === "Enter")) startRace();
+    });
+    window.addEventListener("keyup", (e) => { keys[e.key] = false; });
+
+    function hold(id, name) {
+      const el = document.getElementById(id);
+      el.addEventListener("pointerdown", (e) => { e.preventDefault(); touch[name] = true; if (!playing) startRace(); });
+      el.addEventListener("pointerup", () => { touch[name] = false; });
+      el.addEventListener("pointerleave", () => { touch[name] = false; });
+    }
+    hold("tLeft", "left"); hold("tRight", "right"); hold("tGo", "go");
+
+    window.addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.033, clock.getDelta());
+      const t = clock.elapsedTime;
+
+      // Wave the water
+      for (let i = 0; i < waterPos.count; i++) {
+        const x = waterPos.getX(i), y = waterPos.getY(i);
+        waterPos.setZ(i, Math.sin(x * 0.25 + t * 1.6) * 0.25 + Math.cos(y * 0.2 + t) * 0.18);
+      }
+      waterPos.needsUpdate = true;
+
+      if (playing && !finished) {
+        time += dt;
+        const left = keys.ArrowLeft || keys.a || touch.left;
+        const right = keys.ArrowRight || keys.d || touch.right;
+        const go = keys.ArrowUp || keys.w || keys[" "] || touch.go;
+
+        if (left) boat.angle += 1.8 * dt;
+        if (right) boat.angle -= 1.8 * dt;
+        if (go) boat.speed += 18 * dt;
+        boat.speed *= 0.985; // drag so you slow down when you let go
+        boat.speed = Math.max(-4, Math.min(22, boat.speed));
+
+        boat.x += Math.sin(boat.angle) * boat.speed * dt;
+        boat.z += Math.cos(boat.angle) * boat.speed * dt;
+
+        if (Math.random() < 0.4 && boat.speed > 6) splash(boat.x, boat.z);
+
+        const target = buoys[nextBuoy];
+        const dx = boat.x - target.position.x;
+        const dz = boat.z - target.position.z;
+        if (Math.hypot(dx, dz) < 2.4) {
+          beep([0.7, 0.05, 660, 0.02, 0.08, 0.16, 1, 1.4]);
+          splash(target.position.x, target.position.z);
+          shake = 0.35;
+          score += 100;
+          target.material.color.set(0x51cf66);
+          nextBuoy += 1;
+          if (nextBuoy >= buoys.length) {
+            finished = true;
+            score += Math.max(0, Math.round(800 - time * 12));
+            beep([0.8, 0.05, 523, 0.03, 0.2, 0.3, 0, 1, 8]);
+            title.style.display = "grid";
+            title.querySelector("h1").textContent = "FINISH!";
+            title.querySelector("p").textContent = "Time " + time.toFixed(1) + "s   Score " + score + "   Tap Play to race again";
+            playing = false;
+          } else {
+            buoys[nextBuoy].material.color.set(0xffe566);
+          }
+        }
+      }
+
+      ski.position.set(boat.x, 0.35 + Math.sin(t * 6) * 0.06, boat.z);
+      ski.rotation.y = boat.angle;
+      ski.rotation.z = ((keys.ArrowLeft || touch.left) ? 0.18 : 0) + ((keys.ArrowRight || touch.right) ? -0.18 : 0);
+
+      // Follow camera sits behind the ski
+      const camX = boat.x - Math.sin(boat.angle) * 8;
+      const camZ = boat.z - Math.cos(boat.angle) * 8;
+      camera.position.lerp(new THREE.Vector3(camX, 4.2, camZ), 0.08);
+      camera.lookAt(boat.x, 0.8, boat.z);
+      if (shake > 0) {
+        camera.position.x += (Math.random() - 0.5) * shake;
+        camera.position.y += (Math.random() - 0.5) * shake;
+        shake *= 0.85;
+      }
+
+      for (let i = splashes.length - 1; i >= 0; i--) {
+        const p = splashes[i];
+        p.userData.life -= dt;
+        p.userData.v.y -= 9 * dt;
+        p.position.addScaledVector(p.userData.v, dt);
+        if (p.userData.life <= 0) {
+          scene.remove(p);
+          splashes.splice(i, 1);
+        }
+      }
+
+      hud.innerHTML = "Time: " + time.toFixed(1) + "s<br>Next buoy: " + Math.min(nextBuoy + 1, 8) + " / 8<br>Score: " + score;
+      renderer.render(scene, camera);
+    }
+    resetRace();
+    camera.position.set(0, 5, 36);
+    animate();
+  </script>
+  <script src="../assets/arcade.js"></script>
+</body>
+</html>

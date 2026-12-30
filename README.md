@@ -21,6 +21,8 @@ You do not need to be an expert. You are the designer. You have ideas, you try t
 
 You can also open `index.html` in this main folder. That page is **Adam's Arcade**, with a button for each day.
 
+Want to see the kinds of games you will make? Open the **Showcase** on Adam's Arcade, or look in the `showcase` folder. The site has a retro arcade look, with a mute button if the blips are too loud.
+
 ## How to save your work with git
 
 Git is a save button for the whole project. It remembers each version, so you can always go back.
@@ -63,11 +65,11 @@ If an AI prompt worked really well, paste it into `prompts/PROMPTS.md`.
 
 ## Adam's Arcade on the internet
 
-The main `index.html` page is ready for **GitHub Pages**, which can put Adam's Arcade on a website.
+Adam's Arcade is live here:
 
-This repo is private. GitHub Pages on a private repo needs a paid GitHub plan. You can switch Pages on later, or make the repo public, when you want a shareable link.
+https://svendsenplayground.github.io/adam-games/
 
-Until then, double-clicking the HTML files still works perfectly.
+Double-clicking the HTML files still works too. The Showcase demos are in the `showcase` folder.
 
 ---
 
@@ -84,4 +86,5 @@ Keep the flow simple. Adam is 9, so fewer git ideas is better.
 - Later days may load libraries from a CDN (LittleJS, Three.js, ZzFX, Trystero), so those days need the internet the first time they open.
 - Optional extras for the capstone: save the voxel world, and Trystero multiplayer.
 - Rest days come after Day 6 and Day 9.
-- If you turn on GitHub Pages, the arcade page is the site home. Private-repo Pages needs a paid plan; otherwise make the repo public first.
+- GitHub Pages is live from `main` at https://svendsenplayground.github.io/adam-games/
+- Showcase demos live in `showcase/`. They are inspiration, not Adam's own day projects.
