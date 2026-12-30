@@ -205,17 +205,15 @@ h2 {
 }
 
 .portrait {
-  height: 180px;
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  object-position: top;
   border-radius: 12px;
-  background-image: url("team-select.jpg");
-  background-repeat: no-repeat;
-  background-size: 300% auto;
   border: 2px solid #ffffff33;
+  background: #12081f;
 }
-
-.portrait.adam { background-position: 12% 55%; }
-.portrait.sean { background-position: 50% 42%; }
-.portrait.dad { background-position: 88% 52%; }
 
 .stat {
   margin-top: 0.55rem;
@@ -344,7 +342,7 @@ footer {
 }
 
 @media (max-width: 700px) {
-  .portrait { height: 150px; }
+  .portrait { height: 200px; }
   #muteBtn { top: auto; bottom: 12px; right: 12px; }
   .hero { padding-top: 0.8rem; }
 }
